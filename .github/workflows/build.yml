@@ -1,44 +1,35 @@
-name: Build Custom Speed Portal (Windows)
-
-on:
-  push:
-    branches: [ "main" ]
+name: Build Mod
+on: [push]
 
 jobs:
   build-windows:
-    runs-on: windows-latest  # This is the Windows runner
-
+    runs-on: windows-latest
     steps:
-    - name: 🗂️ Checkout code
-      uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
-    - name: 🛠️ Install Geode CLI via Scoop
+    - name: 🔧 Install Build Tools (Scoop + Geode CLI)
       shell: powershell
       run: |
-        # Install Scoop and Geode CLI
-        Invoke-RestMethod get.scoop.sh | Invoke-Expression
+        # 1. Install Scoop
+        iwr -useb get.scoop.sh | iex
+        # 2. Install the Geode developer CLI from the extras bucket
         scoop bucket add extras
         scoop install geode-sdk-cli
+        # 3. Verify it works
         geode --version
 
-    - name: 📦 Install Windows SDK
+    - name: 📦 Setup SDK for Windows
       shell: powershell
       run: |
-        # Now this command will work
+        # This command will now work!
         geode sdk install-binaries -p windows
-        echo "✅ Windows SDK installed"
 
-    - name: 🏗️ Build the mod
+    - name: 🏗️ Build the Mod
       shell: powershell
-      run: |
-        geode build -p windows
-        echo "📁 Built files:"
-        Get-ChildItem bin -Filter *.geode | ForEach-Object {
-          Write-Host "  - $($_.Name)"
-        }
+      run: geode build -p windows
 
-    - name: ⬆️ Upload Windows build
+    - name: 📤 Upload Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: SpeedPortal-Windows
+        name: MyMod-Windows
         path: bin/*.geode
