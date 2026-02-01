@@ -1,35 +1,35 @@
-name: Build Mod
+name: Build Geode Mod
+
 on: [push]
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  build:
+    runs-on: ubuntu-latest
+    
     steps:
-    - uses: actions/checkout@v4
-
-    - name: 🔧 Install Build Tools (Scoop + Geode CLI)
-      shell: powershell
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Geode SDK
+      uses: geode-sdk/geode@main
+      # This auto-detects your SDK version from geode.json/mod.json
+      
+    - name: Debug - Show configuration
       run: |
-        # 1. Install Scoop
-        iwr -useb get.scoop.sh | iex
-        # 2. Install the Geode developer CLI from the extras bucket
-        scoop bucket add extras
-        scoop install geode-sdk-cli
-        # 3. Verify it works
-        geode --version
-
-    - name: 📦 Setup SDK for Windows
-      shell: powershell
-      run: |
-        # This command will now work!
-        geode sdk install-binaries -p windows
-
-    - name: 🏗️ Build the Mod
-      shell: powershell
-      run: geode build -p windows
-
-    - name: 📤 Upload Artifact
+        echo "=== MOD CONFIGURATION ==="
+        [ -f "geode.json" ] && echo "📄 geode.json:" && cat geode.json
+        [ -f "mod.json" ] && echo "📄 mod.json:" && cat mod.json
+        [ -f "geode.yml" ] && echo "📄 geode.yml:" && cat geode.yml
+        echo ""
+        echo "=== SDK VERSION DETECTED ==="
+        # The action will show what version it installed
+      
+    - name: Build mod
+      run: geode build
+      # Builds for all platforms automatically
+      
+    - name: Upload builds
       uses: actions/upload-artifact@v4
       with:
-        name: MyMod-Windows
+        name: Mod-Builds
         path: bin/*.geode
