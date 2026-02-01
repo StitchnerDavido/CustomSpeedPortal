@@ -1,0 +1,42 @@
+geode: "3.0.0"
+mod:
+  id: com.stitchnerdavido.customspeed
+  name: Custom Speed Portal
+  developer: StitchnerDavido
+  version: 1.0.0
+  description: |
+    20x speed multiplier for Geometry Dash!
+    Real gameplay speed, not speedhack.
+    
+  settings:
+    - key: enabled
+      name: "Enabled"
+      type: bool
+      default: true
+      
+    - key: custom-speed
+      name: "Speed Multiplier"
+      type: float
+      default: 1.0
+      min: 0.1
+      max: 20.0
+      control:
+        step: 0.1
+        
+  about:
+    title: "Custom Speed Portal"
+    developer: "StitchnerDavido"
+
+targets:
+  - name: android32
+    platform: android
+    architecture: x86
+    
+  - name: android64
+    platform: android
+    architecture: x86_64
+
+cpp:
+  cflags: [-O2, -Wall]
+  include: [src/]
+  std: c++17

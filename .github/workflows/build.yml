@@ -1,0 +1,33 @@
+name: Build Custom Speed Portal
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+      
+    - name: Install Geode CLI via Scoop
+      shell: powershell
+      run: |
+        # SCOOP INSTALL
+        iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+        scoop bucket add extras
+        scoop install geode-sdk-cli
+        geode --version
+      
+    - name: Build mod
+      shell: powershell
+      run: |
+        geode sdk install-binaries -p windows
+        geode sdk install-binaries -p android32
+        geode sdk install-binaries -p android64
+        geode build
+      
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: SpeedPortal-Scoop-Build
+        path: bin/*.geode
